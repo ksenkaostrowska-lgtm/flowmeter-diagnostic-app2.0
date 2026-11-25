@@ -1,0 +1,475 @@
+[
+  {
+    "group_id": "serial_group",
+    "group_name": "1. Identyfikacja - numer fabryczny (Rej. 104, 105) - tylko odczyt",
+    "params": [
+      {
+        "key": "year",
+        "name": "Rok produkcji",
+        "register": 104,
+        "type": "uint16",
+        "decimal_part": "hi",
+        "decimal_base": 100,
+        "offset": 2013,
+        "readonly": true
+      },
+      {
+        "key": "month",
+        "name": "Miesiąc produkcji",
+        "register": 104,
+        "type": "uint16",
+        "decimal_part": "lo",
+        "decimal_base": 100,
+        "readonly": true
+      },
+      {
+        "key": "serial_num",
+        "name": "Nr kolejny (1..99)",
+        "register": 105,
+        "type": "uint16",
+        "decimal_part": "hi",
+        "decimal_base": 100,
+        "readonly": true
+      },
+      {
+        "key": "hw_version",
+        "name": "Wersja hardware (1..99)",
+        "register": 105,
+        "type": "uint16",
+        "decimal_part": "lo",
+        "decimal_base": 100,
+        "readonly": true
+      }
+    ]
+  },
+  {
+    "group_id": "filter_group",
+    "group_name": "2. Uśrednianie wyniku (Rej. 26, bity 12..15)",
+    "params": [
+      {
+        "key": "filter_mode",
+        "name": "Uśrednianie (0-SA, 1-ME, 2-MR, 3-FS)",
+        "register": 26,
+        "type": "uint16",
+        "bit_shift": 12,
+        "bit_mask": "0x000F",
+        "min": 0,
+        "max": 3,
+        "default": 2,
+        "save_cmd": "0x1124",
+        "save_delay": 1.0,
+        "choices": [
+          "SA – średnia arytm.",
+          "ME – mediana",
+          "MR – mediana rozszerzona",
+          "FS – filtr SONIX (Kalmana)"
+        ]
+      }
+    ]
+  },
+  {
+    "group_id": "gains_group",
+    "group_name": "3. Regulacja i wzmocnienia torów (Rej. 18, 26, 118, 198, 278, 376, 377)",
+    "params": [
+      {
+        "key": "auto_gain",
+        "name": "Regulacja wzmocnienia (A = auto, R = ręczna)",
+        "register": 18,
+        "type": "uint16",
+        "bit": 0,
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "save_cmd": "0x1117",
+        "save_delay": 1.5,
+        "choices": [
+          "R",
+          "A"
+        ]
+      },
+      {
+        "key": "gain_ab",
+        "name": "Regulacja ręczna AB",
+        "register": 118,
+        "type": "uint16",
+        "bit_shift": 0,
+        "bit_mask": "0x00FF",
+        "min": 0,
+        "max": 255,
+        "default": 20,
+        "save_cmd": "0x1117",
+        "save_delay": 1.5
+      },
+      {
+        "key": "gain_cd",
+        "name": "Regulacja ręczna CD",
+        "register": 198,
+        "type": "uint16",
+        "bit_shift": 0,
+        "bit_mask": "0x00FF",
+        "min": 0,
+        "max": 255,
+        "default": 20,
+        "save_cmd": "0x1117",
+        "save_delay": 1.5
+      },
+      {
+        "key": "gain_ef",
+        "name": "Regulacja ręczna EF",
+        "register": 278,
+        "type": "uint16",
+        "bit_shift": 0,
+        "bit_mask": "0x00FF",
+        "min": 0,
+        "max": 255,
+        "default": 20,
+        "save_cmd": "0x1117",
+        "save_delay": 1.5
+      },
+      {
+        "key": "auto_gain_ab",
+        "name": "Regulacja aut. AB",
+        "register": 376,
+        "type": "uint16",
+        "bit_shift": 8,
+        "bit_mask": "0x00FF",
+        "min": 0,
+        "max": 255,
+        "readonly": true
+      },
+      {
+        "key": "auto_gain_cd",
+        "name": "Regulacja aut. CD",
+        "register": 376,
+        "type": "uint16",
+        "bit_shift": 0,
+        "bit_mask": "0x00FF",
+        "min": 0,
+        "max": 255,
+        "readonly": true
+      },
+      {
+        "key": "auto_gain_ef",
+        "name": "Regulacja aut. EF",
+        "register": 377,
+        "type": "uint16",
+        "bit_shift": 8,
+        "bit_mask": "0x00FF",
+        "min": 0,
+        "max": 255,
+        "readonly": true
+      },
+      {
+        "key": "auto_reg_time",
+        "name": "Stała czasu regulacji automatycznej (1..15)",
+        "register": 26,
+        "type": "uint16",
+        "bit_shift": 4,
+        "bit_mask": "0x000F",
+        "min": 1,
+        "max": 15,
+        "default": 1,
+        "save_cmd": "0x1118",
+        "save_delay": 1.0
+      }
+    ]
+  },
+  {
+    "group_id": "metrology_group",
+    "group_name": "4. Parametry metrologiczne (Rej. 36, 60, 74, 106)",
+    "params": [
+      {
+        "key": "cutoff",
+        "name": "Odcięcie przepływu [m³/h]",
+        "register": 74,
+        "type": "float32",
+        "decimals": 3,
+        "min": 0.0,
+        "max": 500.0,
+        "default": 0.125,
+        "save_cmd": "0x1122",
+        "save_delay": 1.0
+      },
+      {
+        "key": "pulse_unit",
+        "name": "Jednostka objętości wyjścia impulsowego",
+        "register": 106,
+        "type": "float32",
+        "decimals": 5,
+        "min": 0.0,
+        "max": 1000.0,
+        "default": 0.0002,
+        "save_cmd": "0x1119",
+        "save_delay": 1.0
+      },
+      {
+        "key": "d3_param",
+        "name": "Parametr do D3 - uruchamianie",
+        "register": 60,
+        "type": "float32",
+        "decimals": 2,
+        "min": -99999.0,
+        "max": 99999.0,
+        "default": 10.2,
+        "save_cmd": "0x1122",
+        "save_delay": 1.0
+      },
+      {
+        "key": "viscosity",
+        "name": "Lepkość",
+        "register": 36,
+        "type": "float32",
+        "decimals": 4,
+        "min": 0.0,
+        "max": 99999.0,
+        "default": 0.0,
+        "save_cmd": "0x1122",
+        "save_delay": 1.0
+      }
+    ]
+  },
+  {
+    "group_id": "trigger_group",
+    "group_name": "5. Wyzwalanie oscyloskopu (Rej. 19, bity 0..3)",
+    "params": [
+      {
+        "key": "trigger_channel",
+        "name": "Nadajnik wyzwalania",
+        "register": 19,
+        "type": "uint16",
+        "choices": [
+          "A",
+          "B",
+          "C",
+          "D",
+          "E",
+          "F"
+        ],
+        "quick_buttons": true,
+        "min": 0,
+        "max": 5,
+        "default": 0,
+        "bit_shift": 0,
+        "bit_mask": "0x000F"
+      }
+    ]
+  },
+  {
+    "group_id": "password_group",
+    "group_name": "6. Hasło serwisowe (Rej. 97)",
+    "params": [
+      {
+        "key": "service_password",
+        "name": "Hasło serwisowe",
+        "register": 97,
+        "type": "uint16",
+        "min": 0,
+        "max": 65535,
+        "default": 0,
+        "forbidden": [
+          7521
+        ],
+        "forbidden_reason": "Hasło serwisowe nie może być tożsame z hasłem legalizacyjnym (7521)!",
+        "confirm": "Czy na pewno zmienić hasło serwisowe przetwornika?",
+        "exclude_from_all": true,
+        "save_cmd": "0x111B",
+        "save_delay": 1.5
+      }
+    ]
+  },
+  {
+    "group_id": "path_group",
+    "group_name": "7. Poprawki długości ścieżek (Rej. 57..61, 66..71)",
+    "params": [
+      {
+        "key": "temp_ab",
+        "name": "Temperatura AB [°C]",
+        "register": 57,
+        "type": "float32",
+        "decimals": 2,
+        "readonly": true,
+        "read_locked": true
+      },
+      {
+        "key": "temp_cd",
+        "name": "Temperatura CD [°C]",
+        "register": 59,
+        "type": "float32",
+        "decimals": 2,
+        "readonly": true,
+        "read_locked": true
+      },
+      {
+        "key": "temp_ef",
+        "name": "Temperatura EF [°C]",
+        "register": 61,
+        "type": "float32",
+        "decimals": 2,
+        "readonly": true,
+        "read_locked": true
+      },
+      {
+        "key": "corr_ab",
+        "name": "Poprawka długości AB [mm]",
+        "register": 66,
+        "type": "float32",
+        "decimals": 2,
+        "min": -1000.0,
+        "max": 1000.0,
+        "default": 0.0,
+        "save_cmd": "0x111C",
+        "save_delay": 1.0,
+        "scale": 1000
+      },
+      {
+        "key": "corr_cd",
+        "name": "Poprawka długości CD [mm]",
+        "register": 68,
+        "type": "float32",
+        "decimals": 2,
+        "min": -1000.0,
+        "max": 1000.0,
+        "default": 0.0,
+        "save_cmd": "0x111C",
+        "save_delay": 1.0,
+        "scale": 1000
+      },
+      {
+        "key": "corr_ef",
+        "name": "Poprawka długości EF [mm]",
+        "register": 70,
+        "type": "float32",
+        "decimals": 2,
+        "min": -1000.0,
+        "max": 1000.0,
+        "default": 0.0,
+        "save_cmd": "0x111C",
+        "save_delay": 1.0,
+        "scale": 1000
+      }
+    ],
+    "operations": [
+      {
+        "id": "path_correction",
+        "label": "Pomiar długich czasów i obliczenie poprawek",
+        "confirm": "Pomiar trwa ok. {avg_time_s} s + kilka sekund. Wyznaczone poprawki zostaną zapisane w EEPROM. Kontynuować?",
+        "settings": {
+          "avg_time_s": 180
+        },
+        "inputs": [
+          {
+            "key": "ref_temp",
+            "label": "Zmierzona temperatura [°C]",
+            "default": 22.0,
+            "min": -50.0,
+            "max": 250.0,
+            "decimals": 2
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "group_id": "pt1000_group",
+    "group_name": "8. Kalibracja Pt1000 (Rej. 18 bit 5, 76, 78)",
+    "params": [
+      {
+        "key": "pt1000_flag",
+        "name": "Rej. 18 bit 5 (wymagany = 1 do kalibracji Pt1000)",
+        "register": 18,
+        "type": "uint16",
+        "bit": 5,
+        "readonly": true
+      },
+      {
+        "key": "pt1000_dt",
+        "name": "Poprawka dT [°C]",
+        "register": 76,
+        "type": "float32",
+        "decimals": 3,
+        "min": -15.0,
+        "max": 15.0,
+        "default": 0.0,
+        "save_cmd": "0x112B",
+        "save_delay": 1.0
+      }
+    ],
+    "operations": [
+      {
+        "id": "pt1000_calibration",
+        "label": "Kalibracja Pt1000 i obliczenie dT",
+        "confirm": "Kalibracja trwa ok. {avg_time_s} s + kilkanaście sekund. Wyznaczona poprawka dT zostanie zapisana w EEPROM. Kontynuować?",
+        "settings": {
+          "avg_time_s": 60
+        },
+        "inputs": [
+          {
+            "key": "ref_temp",
+            "label": "Temperatura wzorcowa [°C]",
+            "default": 25.0,
+            "min": -50.0,
+            "max": 250.0,
+            "decimals": 3
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "group_id": "bd_group",
+    "group_name": "9. Blokada dłużnika – BD (Rej. 58)",
+    "params": [
+      {
+        "key": "bd_hours",
+        "name": "Czas BD [h] (< 10 000)",
+        "register": 58,
+        "type": "uint16",
+        "min": 0,
+        "max": 9999,
+        "default": 0,
+        "save_cmd": "0x111A",
+        "save_delay": 2.0,
+        "confirm": "Czy na pewno zmienić czas blokady dłużnika?",
+        "exclude_from_all": true
+      }
+    ]
+  },
+  {
+    "group_id": "legal_group",
+    "group_name": "10. Blokada po legalizacji (Rej. 18, bit 4)",
+    "params": [
+      {
+        "key": "legal_lock",
+        "name": "Blokada po legalizacji",
+        "register": 18,
+        "type": "uint16",
+        "bit": 4,
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "save_cmd": "0x1127",
+        "save_delay": 2.0,
+        "write_last": true,
+        "confirm": "Czy na pewno zmienić blokadę po legalizacji?",
+        "exclude_from_all": true
+      }
+    ]
+  },
+  {
+    "group_id": "service_ops",
+    "group_name": "11. Operacje serwisowe",
+    "params": [],
+    "operations": [
+      {
+        "id": "reset_totalizers",
+        "label": "Zerowanie liczników objętości",
+        "confirm": "Wyzerować liczniki objętości? Tej operacji nie można cofnąć."
+      },
+      {
+        "id": "software_reset",
+        "label": "Programowy reset procesora D4",
+        "confirm": "Zresetować procesor pomiarowy D4?"
+      }
+    ]
+  }
+]

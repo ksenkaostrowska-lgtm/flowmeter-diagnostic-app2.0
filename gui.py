@@ -19,9 +19,10 @@ from PySide6.QtWidgets import (
 # Warstwa GUI i komunikacji
 from tabs.service_tab import ServiceTab
 from tabs.user_tab import UserTab
+from tabs.viscosity_tab import ViscosityTab
 
 # Zakładki parametrów w kolejności wyświetlania. Nowa zakładka = nowa klasa + wpis tutaj.
-TAB_CLASSES = [ServiceTab, UserTab]
+TAB_CLASSES = [ServiceTab, UserTab, ViscosityTab]
 from communication.ModbusWorker import ModbusWorker
 from communication.DeviceHandle import DeviceHandle
 

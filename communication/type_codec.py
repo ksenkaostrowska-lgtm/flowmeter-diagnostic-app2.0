@@ -25,6 +25,26 @@ def float_to_regs(value: float) -> list:
     return [lo, hi]
 
 
+def bcd_to_int(val: int) -> int:
+    """BCD o dowolnej liczbie cyfr, np. 0x1111 -> 1111, 0x42 -> 42."""
+    result, mult = 0, 1
+    while val:
+        result += (val & 0x0F) * mult
+        val >>= 4
+        mult *= 10
+    return result
+
+
+def int_to_bcd(num: int) -> int:
+    """1111 -> 0x1111, 42 -> 0x42."""
+    result, shift = 0, 0
+    while num:
+        result |= (num % 10) << shift
+        num //= 10
+        shift += 4
+    return result
+
+
 def _parse_mask(mask_val) -> int:
     if mask_val is None:
         return 0xFFFF
@@ -33,9 +53,14 @@ def _parse_mask(mask_val) -> int:
 
 class GenericCodec:
     @staticmethod
+    def register_count(meta: dict) -> int:
+        """Ile rejestrów zajmuje parametr."""
+        return 2 if meta.get("type") in ("float32", "uint32") else 1
+
+    @staticmethod
     def needs_current(meta: dict) -> bool:
         """Czy zapis zmienia tylko część rejestru (wymaga read-modify-write)."""
-        if meta.get("type") == "float32":
+        if meta.get("type") in ("float32", "uint32"):
             return False
         return "bit" in meta or "bit_shift" in meta or "decimal_part" in meta
 
@@ -48,6 +73,11 @@ class GenericCodec:
             val = regs_to_float(raw_registers) * float(meta.get("scale", 1.0))
             return round(val, meta.get("decimals", 2))
 
+                # 2. Liczba 32-bitowa (2 rejestry); word_order: "hi_first" (domyślnie) lub "lo_first"
+        if p_type == "uint32":
+            r0, r1 = raw_registers[0], raw_registers[1]
+            hi, lo = (r1, r0) if meta.get("word_order") == "lo_first" else (r0, r1)
+            return (hi << 16) | lo
         val = raw_registers[0]
 
         # A. Pojedynczy bit
@@ -66,7 +96,7 @@ class GenericCodec:
 
         # D. BCD
         if meta.get("format") == "bcd":
-            val = ((val >> 4) & 0x0F) * 10 + (val & 0x0F)
+            val = bcd_to_int(val)
 
         # E. Offset
         if "offset" in meta:
@@ -83,6 +113,10 @@ class GenericCodec:
             return float_to_regs(float(new_value) / float(meta.get("scale", 1.0)))
 
         num = int(new_value)
+                # Liczba 32-bitowa
+        if p_type == "uint32":
+            hi, lo = (num >> 16) & 0xFFFF, num & 0xFFFF
+            return [lo, hi] if meta.get("word_order") == "lo_first" else [hi, lo]
 
         # A. Offset
         if "offset" in meta:
@@ -90,7 +124,7 @@ class GenericCodec:
 
         # B. BCD
         if meta.get("format") == "bcd":
-            num = ((num // 10) << 4) | (num % 10)
+            num = int_to_bcd(num)
 
         # C. Pojedynczy bit
         if "bit" in meta:

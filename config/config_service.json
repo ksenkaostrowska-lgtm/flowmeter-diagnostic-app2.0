@@ -1,7 +1,7 @@
 [
   {
     "group_id": "serial_group",
-    "group_name": "1. Identyfikacja - numer fabryczny (Rej. 104, 105) - tylko odczyt",
+    "group_name": "1. Identyfikacja - numer fabryczny - tylko odczyt",
     "params": [
       {
         "key": "year",
@@ -44,7 +44,7 @@
   },
   {
     "group_id": "filter_group",
-    "group_name": "2. Uśrednianie wyniku (Rej. 26, bity 12..15)",
+    "group_name": "2. Uśrednianie wyniku",
     "params": [
       {
         "key": "filter_mode",
@@ -59,17 +59,17 @@
         "save_cmd": "0x1124",
         "save_delay": 1.0,
         "choices": [
-          "SA – średnia arytm.",
-          "ME – mediana",
-          "MR – mediana rozszerzona",
-          "FS – filtr SONIX (Kalmana)"
+          "SA - średnia arytm.",
+          "ME - mediana",
+          "MR - mediana rozszerzona",
+          "FS - filtr SONIX (Kalmana)"
         ]
       }
     ]
   },
   {
     "group_id": "gains_group",
-    "group_name": "3. Regulacja i wzmocnienia torów (Rej. 18, 26, 118, 198, 278, 376, 377)",
+    "group_name": "3. Regulacja i wzmocnienia torów",
     "params": [
       {
         "key": "auto_gain",
@@ -176,7 +176,7 @@
   },
   {
     "group_id": "metrology_group",
-    "group_name": "4. Parametry metrologiczne (Rej. 36, 60, 74, 106)",
+    "group_name": "4. Parametry metrologiczne",
     "params": [
       {
         "key": "cutoff",
@@ -230,7 +230,7 @@
   },
   {
     "group_id": "trigger_group",
-    "group_name": "5. Wyzwalanie oscyloskopu (Rej. 19, bity 0..3)",
+    "group_name": "5. Wyzwalanie oscyloskopu",
     "params": [
       {
         "key": "trigger_channel",
@@ -256,7 +256,7 @@
   },
   {
     "group_id": "password_group",
-    "group_name": "6. Hasło serwisowe (Rej. 97)",
+    "group_name": "6. Hasło serwisowe",
     "params": [
       {
         "key": "service_password",
@@ -279,7 +279,7 @@
   },
   {
     "group_id": "path_group",
-    "group_name": "7. Poprawki długości ścieżek (Rej. 57..61, 66..71)",
+    "group_name": "7. Poprawki długości ścieżek",
     "params": [
       {
         "key": "temp_ab",
@@ -371,7 +371,7 @@
   },
   {
     "group_id": "pt1000_group",
-    "group_name": "8. Kalibracja Pt1000 (Rej. 18 bit 5, 76, 78)",
+    "group_name": "8. Kalibracja Pt1000",
     "params": [
       {
         "key": "pt1000_flag",
@@ -417,7 +417,7 @@
   },
   {
     "group_id": "bd_group",
-    "group_name": "9. Blokada dłużnika – BD (Rej. 58)",
+    "group_name": "9. Blokada dłużnika - BD",
     "params": [
       {
         "key": "bd_hours",
@@ -436,7 +436,7 @@
   },
   {
     "group_id": "legal_group",
-    "group_name": "10. Blokada po legalizacji (Rej. 18, bit 4)",
+    "group_name": "10. Blokada po legalizacji",
     "params": [
       {
         "key": "legal_lock",

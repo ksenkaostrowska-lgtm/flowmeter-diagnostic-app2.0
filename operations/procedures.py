@@ -7,8 +7,9 @@ i zatwierdza go komendą EEPROM. Kolejność kroków jak w makrach VBA.
 """
 import time
 
+from communication.DeviceHandle import UNLOCK_KEY, STATUS_OK, STATUS_ERROR
 from operations.context import OperationError
-from operations.registry import operation
+from operations.registry import operation, OperationCancelled
 
 BIT_LONG_TIMES = 1 << 7      # rej. 19 bit 7  - pomiar długich czasów (poprawki ścieżek)
 BIT_PT1000_CAL = 1 << 13     # rej. 19 bit 13 - kalibracja Pt1000
@@ -89,7 +90,7 @@ def pt1000_calibration(ctx, settings, inputs):
         ctx.write_float(78, ref_temp)              # temperatura wzorcowa -> rej. 78/79
         time.sleep(1.0)
 
-        ctx.sleep(avg_s, "Kalibracja Pt1000 – uśrednianie", pct_from=5, pct_to=80)
+        ctx.sleep(avg_s, "Kalibracja Pt1000 - uśrednianie", pct_from=5, pct_to=80)
 
         ctx.progress(81, "Stop kalibracji...")
         # makro wpisuje 0x0000; przywracamy poprzednią wartość (np. kanał wyzwalania) bez bitu 13
@@ -115,3 +116,54 @@ def pt1000_calibration(ctx, settings, inputs):
         ctx.read_param(k)
     ctx.progress(100, "Gotowe")
     return f"Obliczenie poprawne.\nPoprawka dT = {dt:.3f} °C"
+
+@operation("save_initial_params")
+def save_initial_params(ctx, settings, inputs):
+    """CommandButton9 (arkusz U): bieżące parametry -> parametry początkowe (0x111E)."""
+    ctx.progress(10, "Zapamiętywanie parametrów początkowych...")
+    ctx.unlock(reg23=UNLOCK_KEY)        # stop SPI; wznowi go komenda EEPROM
+    try:
+        ctx.eeprom_command(0x111E, delay_s=5.0, name="(zapamiętanie parametrów początkowych)")
+        checksum = ctx.read_param("param_checksum")
+    finally:
+        ctx.lock()
+    return f"Parametry początkowe zapamiętane.\nSuma kontrolna: {checksum}"
+
+
+@operation("restore_initial_params")
+def restore_initial_params(ctx, settings, inputs):
+    """CommandButton10 (arkusz U): parametry początkowe -> bieżące parametry (0x111F)."""
+    ctx.progress(10, "Przywracanie parametrów początkowych...")
+    ctx.unlock(reg23=UNLOCK_KEY)
+    try:
+        status = ctx.device.eeprom_command_status(0x111F, 5.0, ctx.slave_id)
+        checksum = ctx.read_param("param_checksum")
+    finally:
+        ctx.lock()
+    if status == STATUS_OK:
+        return f"Przywrócono parametry początkowe.\nSuma kontrolna: {checksum}"
+    if status == STATUS_ERROR:
+        # makro CommandButton10 uznaje 0x2222 za sukces
+        return ("Przetwornik zwrócił status 0x2222. Makro w Excelu uznawało go przy tej komendzie "
+                f"za sukces - sprawdź odczytane parametry.\nSuma kontrolna: {checksum}")
+    raise OperationError(f"Przetwornik zwrócił nieoczekiwany status 0x{status:04X}")
+
+@operation("instant_volume")
+def instant_volume(ctx, settings, inputs):
+    """CommandButton3/4/14 (arkusz U): licznik objętości chwilowej - start, podgląd, stop.
+    Wszystko w widoku reji[] (bez odblokowania), jak w makrach. "Zakończ" = normalny stop."""
+    ctx.lock()
+    ctx.write_reg(30, 1)                  # start licznika
+    try:
+        while True:
+            try:
+                ctx.sleep(1.0)
+            except OperationCancelled:
+                break                        # użytkownik kliknął "Zakończ"
+            vol, t = ctx.read_float(14), ctx.read_float(16)
+            ctx.progress(0, f"Licznik działa\nObjętość: {vol:.3f}\nCzas: {t:.2f}")
+    finally:
+        ctx.write_reg(30, 0)                 # stop - także przy błędzie komunikacji
+    time.sleep(1.0)
+    vol, t = ctx.read_param("inst_volume"), ctx.read_param("inst_time")
+    return f"Licznik zatrzymany.\nObjętość: {vol}\nCzas pomiaru: {t}"

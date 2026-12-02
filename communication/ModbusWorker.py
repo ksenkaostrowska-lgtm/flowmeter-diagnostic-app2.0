@@ -1,10 +1,22 @@
+"""
+communication/ModbusWorker.py - Generyczny pracownik Modbus sterowany strukturą JSON.
 
+Zmiany względem poprzedniej wersji:
+- odczyty też odbywają się po odblokowaniu EEPROM (jak w oryginalnym ServiceHandle),
+- odczyt read-modify-write przy zapisie bitów jest wewnątrz odblokowania,
+- zapis grupy: najpierw wszystkie rejestry, potem KAŻDA komenda EEPROM (save_cmd) raz,
+- parametry z "write_last": true w JSON zapisywane są na samym końcu (np. blokada legalizacji),
+- błąd jednego parametru nie przerywa całej operacji - reszta wyników dociera do GUI.
+"""
 import threading
 import time
 
 from PySide6.QtCore import QObject, Signal, Slot
 
 from communication.type_codec import GenericCodec
+from communication.DeviceHandle import NoResponseError, AbortedError, UNLOCK_KEY
+
+LINK_ERRORS = (NoResponseError, AbortedError)  # po takim błędzie nie pytamy dalej
 from operations import get_operation, OperationCancelled
 from operations.context import OperationContext
 
@@ -40,14 +52,14 @@ class ModbusWorker(QObject):
         self.params_map = param_definitions
         self._cancel = threading.Event()
 
-    # ------------------------------------------------------------------
-    # Niskopoziomowe operacje (wywoływane WEWNĄTRZ _eeprom_session)
-    # ------------------------------------------------------------------
-    def _eeprom_session(self):
-        return self.device.eeprom_session(self.slave_id)
+    # Niskopoziomowe operacje
+
+    def _eeprom_session(self, stop_spi: bool = False):
+        """stop_spi=True tylko gdy w sesji pójdzie komenda EEPROM (ona wznawia SPI)."""
+        return self.device.eeprom_session(self.slave_id, reg23=UNLOCK_KEY if stop_spi else None)
 
     def _read_value(self, meta: dict):
-        count = 2 if meta.get("type") == "float32" else 1
+        count = GenericCodec.register_count(meta)
         raw = self.device.read_holding_registers(meta["register"], count, self.slave_id)
         return GenericCodec.decode(raw, meta)
 
@@ -74,9 +86,7 @@ class ModbusWorker(QObject):
         cmd = meta["save_cmd"]
         return int(cmd, 16) if isinstance(cmd, str) else int(cmd)
 
-    # ------------------------------------------------------------------
-    # Operacje wsadowe
-    # ------------------------------------------------------------------
+
     def _read_many(self, keys):
         results, errors = {}, []
         known = []
@@ -88,10 +98,20 @@ class ModbusWorker(QObject):
         if not known:
             return results, errors
 
+        link_down = False
+
         def read_into(keys):
-            for k in keys:
+            nonlocal link_down
+            for i, k in enumerate(keys):
                 try:
                     results[k] = self._read_value(self.params_map[k])
+                except LINK_ERRORS as e:
+                    errors.append(f"{k}: {e}")
+                    link_down = True
+                    skipped = len(keys) - i - 1
+                    if skipped:
+                        errors.append(f"Przerwano odczyt - pominięto {skipped} kolejnych parametrów.")
+                    return
                 except Exception as e:
                     errors.append(f"{k}: {e}")
 
@@ -102,7 +122,9 @@ class ModbusWorker(QObject):
         if locked:
             self.device.lock_eeprom(self.slave_id)
             read_into(locked)
-        if unlocked:
+        if unlocked and link_down:
+            errors.append(f"Pominięto {len(unlocked)} parametrów (brak komunikacji).")
+        elif unlocked:
             try:
                 with self._eeprom_session():
                     read_into(unlocked)
@@ -113,7 +135,8 @@ class ModbusWorker(QObject):
     def _write_batch(self, batch, written, errors):
         """batch: lista (key, value). Zapis rejestrów, potem unikalne komendy EEPROM."""
         cmds = {}  # kod -> najdłuższe opóźnienie (kolejność zachowana)
-        with self._eeprom_session():
+        has_cmd = any(self._save_cmd(self.params_map[k]) is not None for k, _ in batch)
+        with self._eeprom_session(stop_spi=has_cmd):
             for k, v in batch:
                 meta = self.params_map[k]
                 try:
@@ -123,6 +146,10 @@ class ModbusWorker(QObject):
                     if code is not None:
                         delay = float(meta.get("save_delay", 1.0))
                         cmds[code] = max(delay, cmds.get(code, 0.0))
+                except LINK_ERRORS as e:
+                    errors.append(f"{k}: {e}")
+                    errors.append("Przerwano zapis - brak komunikacji, komendy EEPROM nie wysłano.")
+                    raise
                 except Exception as e:
                     errors.append(f"{k}: {e}")
 
@@ -140,9 +167,14 @@ class ModbusWorker(QObject):
         last = [kv for kv in known if self.params_map[kv[0]].get("write_last")]
 
         written = []
-        for batch in (first, last):
-            if batch:
-                self._write_batch(batch, written, errors)
+        try:
+            for batch in (first, last):
+                if batch:
+                    self._write_batch(batch, written, errors)
+        except LINK_ERRORS as e:
+            if not any(str(e) in x for x in errors):
+                errors.append(str(e))  # np. brak odpowiedzi już przy odblokowaniu
+            return {}, errors  # bez odczytu kontrolnego - przetwornik nie odpowiada
 
         time.sleep(0.05)
         verified, read_errors = self._read_many(written)
@@ -168,9 +200,7 @@ class ModbusWorker(QObject):
         finally:
             self.busy_changed.emit(False)
 
-    # ------------------------------------------------------------------
-    # Sloty
-    # ------------------------------------------------------------------
+
     @Slot(str)
     def read_parameter(self, key: str):
         def job():
@@ -222,9 +252,8 @@ class ModbusWorker(QObject):
             return errors
         self._run("Błąd zapisu globalnego", job)
 
-    # ------------------------------------------------------------------
     # Akcje i procedury (operations/)
-    # ------------------------------------------------------------------
+
     def request_cancel(self):
         """Wywoływane BEZPOŚREDNIO z wątku GUI (nie sygnałem) - worker jest zajęty procedurą."""
         self._cancel.set()

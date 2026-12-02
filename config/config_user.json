@@ -1,0 +1,402 @@
+[
+  {
+    "group_id": "u_range",
+    "group_name": "1. Zakres i progi (Rej. 90..93, 108/109)",
+    "params": [
+      {
+        "key": "q_range",
+        "name": "Przepływ zakresowy",
+        "register": 108,
+        "type": "float32",
+        "decimals": 2,
+        "min": 0.0,
+        "max": 1000000.0,
+        "default": 0.0,
+        "save_cmd": "0x111D",
+        "save_delay": 2.0
+      },
+      {
+        "key": "thr_high",
+        "name": "Próg górny",
+        "register": 90,
+        "type": "float32",
+        "decimals": 2,
+        "min": 0.0,
+        "max": 1000000.0,
+        "default": 0.0,
+        "save_cmd": "0x111D",
+        "save_delay": 2.0
+      },
+      {
+        "key": "thr_low",
+        "name": "Próg dolny",
+        "register": 92,
+        "type": "float32",
+        "decimals": 2,
+        "min": 0.0,
+        "max": 1000000.0,
+        "default": 0.0,
+        "save_cmd": "0x111D",
+        "save_delay": 2.0
+      }
+    ]
+  },
+  {
+    "group_id": "u_display",
+    "group_name": "2. Wyświetlacz (Rej. 86, 18 bit 6)",
+    "params": [
+      {
+        "key": "prec_flow",
+        "name": "Precyzja wyświetlania – przepływ (0..3)",
+        "register": 86,
+        "type": "uint16",
+        "bit_shift": 0,
+        "bit_mask": "0x000F",
+        "min": 0,
+        "max": 3,
+        "default": 0,
+        "save_cmd": "0x111D",
+        "save_delay": 2.0
+      },
+      {
+        "key": "prec_volume",
+        "name": "Precyzja wyświetlania – objętość (0..3)",
+        "register": 86,
+        "type": "uint16",
+        "bit_shift": 4,
+        "bit_mask": "0x000F",
+        "min": 0,
+        "max": 3,
+        "default": 0,
+        "save_cmd": "0x111D",
+        "save_delay": 2.0
+      },
+      {
+        "key": "language",
+        "name": "Język",
+        "register": 86,
+        "type": "uint16",
+        "bit_shift": 8,
+        "bit_mask": "0x000F",
+        "choices": [
+          "polski",
+          "angielski",
+          "szwedzki"
+        ],
+        "min": 0,
+        "max": 2,
+        "default": 0,
+        "save_cmd": "0x111D",
+        "save_delay": 2.0
+      },
+      {
+        "key": "lcd_backlight",
+        "name": "Podświetlanie LCD",
+        "register": 18,
+        "type": "uint16",
+        "bit": 6,
+        "choices": [
+          "wył.",
+          "wł."
+        ],
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "save_cmd": "0x111D",
+        "save_delay": 2.0
+      }
+    ]
+  },
+  {
+    "group_id": "u_current",
+    "group_name": "3. Wyjście prądowe (Rej. 18, bity 1..3)",
+    "params": [
+      {
+        "key": "cur_range",
+        "name": "Zakres wyjścia prądowego",
+        "register": 18,
+        "type": "uint16",
+        "bit": 1,
+        "choices": [
+          "0/20 mA",
+          "4/20 mA"
+        ],
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "save_cmd": "0x111D",
+        "save_delay": 2.0
+      },
+      {
+        "key": "cur_bidirectional",
+        "name": "0/4 mA przepływ ujemny, 4-20 mA dodatni",
+        "register": 18,
+        "type": "uint16",
+        "bit": 2,
+        "choices": [
+          "nie",
+          "tak"
+        ],
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "save_cmd": "0x111D",
+        "save_delay": 2.0
+      },
+      {
+        "key": "cur_symmetric",
+        "name": "Charakterystyka symetryczna",
+        "register": 18,
+        "type": "uint16",
+        "bit": 3,
+        "choices": [
+          "nie",
+          "tak"
+        ],
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "save_cmd": "0x111D",
+        "save_delay": 2.0
+      }
+    ]
+  },
+  {
+    "group_id": "u_oc",
+    "group_name": "4. Wyjście OC (Rej. 26, bity 0..3)",
+    "params": [
+      {
+        "key": "oc_output",
+        "name": "Wyjście OC (0-próg górny, 1-próg dolny, 2-kierunek przepływu, 3-brak cieczy, 4-wyj. impulsowe 2)",
+        "register": 26,
+        "type": "uint16",
+        "bit_shift": 0,
+        "bit_mask": "0x000F",
+        "choices": [
+          "próg górny",
+          "próg dolny",
+          "kierunek przepływu",
+          "brak cieczy",
+          "wyjście impulsowe 2"
+        ],
+        "min": 0,
+        "max": 4,
+        "default": 0,
+        "save_cmd": "0x111D",
+        "save_delay": 2.0
+      }
+    ]
+  },
+  {
+    "group_id": "u_totalizer",
+    "group_name": "5. Sumator i stała czasu (Rej. 18 bit 7, 89 bity 4..7)",
+    "params": [
+      {
+        "key": "totalizer_mode",
+        "name": "Sumator",
+        "register": 18,
+        "type": "uint16",
+        "bit": 7,
+        "choices": [
+          "tylko dodatni",
+          "odlicza ujemny"
+        ],
+        "min": 0,
+        "max": 1,
+        "default": 0,
+        "save_cmd": "0x111D",
+        "save_delay": 2.0
+      },
+      {
+        "key": "time_const",
+        "name": "Stała czasu (1..9)",
+        "register": 89,
+        "type": "uint16",
+        "bit_shift": 4,
+        "bit_mask": "0x000F",
+        "min": 1,
+        "max": 9,
+        "default": 1,
+        "save_cmd": "0x111D",
+        "save_delay": 2.0
+      }
+    ]
+  },
+  {
+    "group_id": "u_rs485",
+    "group_name": "6. Wyjście RS485 (Rej. 89, 26 bity 8..11) – zmiana może zerwać połączenie",
+    "params": [
+      {
+        "key": "rs_baud",
+        "name": "Baud rate",
+        "register": 89,
+        "type": "uint16",
+        "bit_shift": 0,
+        "bit_mask": "0x000F",
+        "choices": [
+          "inny (0)",
+          "1200",
+          "2400",
+          "4800",
+          "9600"
+        ],
+        "min": 0,
+        "max": 4,
+        "default": 0,
+        "save_cmd": "0x111D",
+        "save_delay": 2.0,
+        "confirm": "Zmiana parametrów RS485 może zerwać połączenie z aplikacją. Kontynuować?",
+        "exclude_from_all": true,
+        "forbidden": [
+          0
+        ],
+        "forbidden_reason": "Baud rate musi być jedną z wartości 1200, 2400, 4800, 9600."
+      },
+      {
+        "key": "rs_address",
+        "name": "Adres",
+        "register": 89,
+        "type": "uint16",
+        "bit_shift": 8,
+        "bit_mask": "0x00FF",
+        "min": 1,
+        "max": 247,
+        "default": 1,
+        "save_cmd": "0x111D",
+        "save_delay": 2.0,
+        "confirm": "Zmiana parametrów RS485 może zerwać połączenie z aplikacją. Kontynuować?",
+        "exclude_from_all": true
+      },
+      {
+        "key": "rs_parity",
+        "name": "Parzystość",
+        "register": 26,
+        "type": "uint16",
+        "bit_shift": 8,
+        "bit_mask": "0x000F",
+        "choices": [
+          "None",
+          "Odd",
+          "Even"
+        ],
+        "min": 0,
+        "max": 2,
+        "default": 0,
+        "save_cmd": "0x111D",
+        "save_delay": 2.0,
+        "confirm": "Zmiana parametrów RS485 może zerwać połączenie z aplikacją. Kontynuować?",
+        "exclude_from_all": true
+      }
+    ]
+  },
+  {
+    "group_id": "u_info",
+    "group_name": "7. Informacje (tylko odczyt; wersje: rej. 18 bez odblokowania)",
+    "params": [
+      {
+        "key": "user_password",
+        "name": "Hasło użytkownika",
+        "register": 96,
+        "type": "uint16",
+        "readonly": true
+      },
+      {
+        "key": "fw_d3",
+        "name": "Wersja programu D3",
+        "register": 18,
+        "type": "uint16",
+        "bit_shift": 8,
+        "bit_mask": "0x00FF",
+        "readonly": true,
+        "read_locked": true
+      },
+      {
+        "key": "fw_d4",
+        "name": "Wersja programu D4",
+        "register": 18,
+        "type": "uint16",
+        "bit_shift": 0,
+        "bit_mask": "0x00FF",
+        "readonly": true,
+        "read_locked": true
+      },
+      {
+          "key": "param_checksum",
+          "name": "Suma kontrolna parametrów",
+          "register": 82,
+          "type": "uint32",
+          "word_order": "hi_first",
+          "readonly": true
+        },
+        {
+          "key": "crc_l",
+          "name": "CRCL",
+          "register": 23,
+          "type": "uint16",
+          "display": "hex",
+          "read_locked": true,
+          "readonly": true
+        },
+        {
+          "key": "crc",
+          "name": "CRC",
+          "register": 27,
+          "type": "uint16",
+          "display": "hex",
+          "read_locked": true,
+          "readonly": true
+        }
+    ]
+  },
+    {
+    "group_id": "u_initial",
+    "group_name": "8. Parametry początkowe",
+    "params": [],
+    "operations": [
+      {
+        "id": "save_initial_params",
+        "label": "Zapamiętaj bieżące parametry jako początkowe",
+        "confirm": "Zapisać bieżące parametry przetwornika jako parametry początkowe? Poprzednie parametry początkowe zostaną nadpisane.",
+        "refresh_after": true
+      },
+      {
+        "id": "restore_initial_params",
+        "label": "Przywróć parametry początkowe",
+        "confirm": "Nadpisać bieżące parametry przetwornika parametrami początkowymi? Bieżące ustawienia zostaną utracone.",
+        "refresh_after": true
+      }
+    ]
+  },
+  {
+    "group_id": "u_instant",
+    "group_name": "9. Licznik objętości chwilowej (reji 14, 16, 30)",
+    "params": [
+      {
+        "key": "inst_volume",
+        "name": "Objętość chwilowa",
+        "register": 14,
+        "type": "float32",
+        "decimals": 3,
+        "read_locked": true,
+        "readonly": true
+      },
+      {
+        "key": "inst_time",
+        "name": "Czas pomiaru",
+        "register": 16,
+        "type": "float32",
+        "decimals": 2,
+        "read_locked": true,
+        "readonly": true
+      }
+    ],
+    "operations": [
+      {
+        "id": "instant_volume",
+        "label": "Pomiar objętości chwilowej (start / zakończ)",
+        "cancel_label": "Zakończ",
+        "indeterminate": true
+      }
+    ]
+  }
+]

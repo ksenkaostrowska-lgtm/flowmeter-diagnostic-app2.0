@@ -10,7 +10,7 @@ Kontekst:
 """
 import time
 
-from communication.DeviceHandle import UNLOCK_KEY, STATUS_OK, STATUS_ERROR
+from communication.DeviceHandle import STATUS_OK, STATUS_ERROR
 from communication.type_codec import GenericCodec
 from operations.registry import OperationCancelled
 
@@ -50,7 +50,7 @@ class OperationContext:
             time.sleep(min(0.2, left))
 
     # ---------------- przekazanie do DeviceHandle ----------------
-    def unlock(self, reg23: int = UNLOCK_KEY):
+    def unlock(self, reg23: int = None):
         self.device.unlock_eeprom(self.slave_id, reg23)
 
     def lock(self):
@@ -91,7 +91,7 @@ class OperationContext:
     def read_param(self, key: str):
         """Odczyt parametru wg opisu z JSON (dekodowanie, skala). Wynik trafia do GUI."""
         meta = self.params_map[key]
-        count = 2 if meta.get("type") == "float32" else 1
+        count = GenericCodec.register_count(meta)
         raw = self.device.read_holding_registers(meta["register"], count, self.slave_id)
         value = GenericCodec.decode(raw, meta)
         self.values[key] = value

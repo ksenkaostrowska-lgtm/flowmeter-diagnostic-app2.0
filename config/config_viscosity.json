@@ -1,7 +1,7 @@
 [
   {
     "group_id": "t_tmin",
-    "group_name": "1. Początek tabeli (Rej. 64)",
+    "group_name": "1. Początek tabeli",
     "params": [
       {
         "key": "visc_tmin",

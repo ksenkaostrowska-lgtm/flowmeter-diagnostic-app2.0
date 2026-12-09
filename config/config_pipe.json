@@ -1,0 +1,402 @@
+[
+  {
+    "group_id": "r_pipe",
+    "group_name": "1. Rurociąg",
+    "params": [
+      {
+        "key": "pipe_dz",
+        "name": "Średnica zewnętrzna dz [m]",
+        "register": 0,
+        "type": "float32",
+        "decimals": 5,
+        "min": 0.0,
+        "max": 10.0,
+        "default": 0.0,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0
+      },
+      {
+        "key": "pipe_dsc",
+        "name": "Grubość ścianki dsc [m]",
+        "register": 2,
+        "type": "float32",
+        "decimals": 5,
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0
+      },
+      {
+        "key": "pipe_dos",
+        "name": "Grubość osadu dos [m]",
+        "register": 4,
+        "type": "float32",
+        "decimals": 5,
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0
+      },
+      {
+        "key": "c_min",
+        "name": "Prędkość dźwięku cmin [m/s]",
+        "register": 10,
+        "type": "uint16",
+        "min": 0,
+        "max": 5000,
+        "default": 0,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0
+      },
+      {
+        "key": "c_max",
+        "name": "Prędkość dźwięku cmax [m/s]",
+        "register": 11,
+        "type": "uint16",
+        "min": 0,
+        "max": 5000,
+        "default": 0,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0
+      },
+      {
+        "key": "v_max",
+        "name": "Prędkość maksymalna vmax [m/s]",
+        "register": 15,
+        "type": "uint16",
+        "min": 0,
+        "max": 100,
+        "default": 0,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0
+      }
+    ]
+  },
+  {
+    "group_id": "r_liquid",
+    "group_name": "2. Ciecz - na razie bez zapisu",
+    "params": [
+      {
+        "key": "liquid",
+        "name": "Ciecz (0-woda do 75°C, 1-woda 75-200°C, 2-inna stała lepk., 5-woda 0-200°C, 6-inna Tmin-Tmax)",
+        "register": 16,
+        "type": "uint16",
+        "bit_shift": 8,
+        "bit_mask": "0x00FF",
+        "readonly": true
+      },
+      {
+        "key": "dlk",
+        "name": "dlk",
+        "register": 16,
+        "type": "uint16",
+        "min": 0,
+        "max": 255,
+        "default": 0,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0,
+        "bit_shift": 0,
+        "bit_mask": "0x00FF"
+      }
+    ]
+  },
+  {
+    "group_id": "r_ab",
+    "group_name": "3. Ścieżka AB",
+    "params": [
+      {
+        "key": "hr_ab",
+        "name": "h/r AB",
+        "register": 110,
+        "type": "float32",
+        "decimals": 3,
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0
+      },
+      {
+        "key": "insert_ab",
+        "name": "Wsunięcie AB",
+        "register": 112,
+        "type": "float32",
+        "decimals": 3,
+        "min": -10.0,
+        "max": 10.0,
+        "default": 0.0,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0
+      },
+      {
+        "key": "angle_ab",
+        "name": "Kąt AB [°]",
+        "register": 114,
+        "type": "float32",
+        "decimals": 2,
+        "min": 0.0,
+        "max": 90.0,
+        "default": 0.0,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0
+      },
+      {
+        "key": "gf_ab",
+        "name": "GF AB",
+        "register": 116,
+        "type": "float32",
+        "decimals": 4,
+        "min": -1.0,
+        "max": 1.0,
+        "default": 0.0,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0
+      },
+      {
+        "key": "pathlen_ab",
+        "name": "Długość ścieżki AB [m]",
+        "register": 120,
+        "type": "float32",
+        "decimals": 3,
+        "readonly": true
+      }
+    ]
+  },
+  {
+    "group_id": "r_cd",
+    "group_name": "4. Ścieżka CD",
+    "params": [
+      {
+        "key": "hr_cd",
+        "name": "h/r CD",
+        "register": 190,
+        "type": "float32",
+        "decimals": 3,
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0
+      },
+      {
+        "key": "insert_cd",
+        "name": "Wsunięcie CD",
+        "register": 192,
+        "type": "float32",
+        "decimals": 3,
+        "min": -10.0,
+        "max": 10.0,
+        "default": 0.0,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0
+      },
+      {
+        "key": "angle_cd",
+        "name": "Kąt CD [°]",
+        "register": 194,
+        "type": "float32",
+        "decimals": 2,
+        "min": 0.0,
+        "max": 90.0,
+        "default": 0.0,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0
+      },
+      {
+        "key": "gf_cd",
+        "name": "GF CD",
+        "register": 196,
+        "type": "float32",
+        "decimals": 4,
+        "min": -1.0,
+        "max": 1.0,
+        "default": 0.0,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0
+      },
+      {
+        "key": "pathlen_cd",
+        "name": "Długość ścieżki CD [m]",
+        "register": 200,
+        "type": "float32",
+        "decimals": 3,
+        "readonly": true
+      }
+    ]
+  },
+  {
+    "group_id": "r_ef",
+    "group_name": "5. Ścieżka EF",
+    "params": [
+      {
+        "key": "hr_ef",
+        "name": "h/r EF",
+        "register": 270,
+        "type": "float32",
+        "decimals": 3,
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.0,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0
+      },
+      {
+        "key": "insert_ef",
+        "name": "Wsunięcie EF",
+        "register": 272,
+        "type": "float32",
+        "decimals": 3,
+        "min": -10.0,
+        "max": 10.0,
+        "default": 0.0,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0
+      },
+      {
+        "key": "angle_ef",
+        "name": "Kąt EF [°]",
+        "register": 274,
+        "type": "float32",
+        "decimals": 2,
+        "min": 0.0,
+        "max": 90.0,
+        "default": 0.0,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0
+      },
+      {
+        "key": "gf_ef",
+        "name": "GF EF",
+        "register": 276,
+        "type": "float32",
+        "decimals": 4,
+        "min": -1.0,
+        "max": 1.0,
+        "default": 0.0,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0
+      },
+      {
+        "key": "pathlen_ef",
+        "name": "Długość ścieżki EF [m]",
+        "register": 280,
+        "type": "float32",
+        "decimals": 3,
+        "readonly": true
+      }
+    ]
+  },
+  {
+    "group_id": "r_measure",
+    "group_name": "6. Pomiar",
+    "params": [
+      {
+        "key": "v_correction",
+        "name": "Globalna korekcja v",
+        "register": 6,
+        "type": "float32",
+        "decimals": 3,
+        "min": 0.0,
+        "max": 10.0,
+        "default": 0.0,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0
+      },
+      {
+        "key": "period_mult",
+        "name": "Mnożnik okresu (1; 1,5; 2; 3; 6)",
+        "register": 8,
+        "type": "float32",
+        "decimals": 1,
+        "min": 1.0,
+        "max": 6.0,
+        "default": 0.0,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0
+      },
+      {
+        "key": "repeat",
+        "name": "Powtarzanie (1..9, 1 - najczęściej)",
+        "register": 12,
+        "type": "uint16",
+        "min": 1,
+        "max": 9,
+        "default": 1,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0
+      },
+      {
+        "key": "work_mode",
+        "name": "Żądany tryb pracy (1-AB, 2-CD, 3-EF, 4-ABCD, 5-ABEF, 6-CDEF, 7-ABCDEF)",
+        "register": 13,
+        "type": "uint16",
+        "min": 1,
+        "max": 7,
+        "default": 1,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0
+      },
+      {
+        "key": "backup_liquid",
+        "name": "Ciecz zapasowa",
+        "register": 14,
+        "type": "uint16",
+        "min": 0,
+        "max": 2,
+        "default": 0,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0,
+        "choices": [
+          "woda do 75°C",
+          "woda 75-200°C",
+          "inna, stała lepkość"
+        ]
+      },
+      {
+        "key": "filter1",
+        "name": "Filtr1",
+        "register": 28,
+        "type": "float32",
+        "decimals": 1,
+        "min": 0.0,
+        "max": 1000.0,
+        "default": 0.0,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0
+      },
+      {
+        "key": "t_po",
+        "name": "Czas tpo [µs]",
+        "register": 32,
+        "type": "uint16",
+        "min": 0,
+        "max": 65535,
+        "default": 0,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0
+      },
+      {
+        "key": "t_sz",
+        "name": "Czas tsz - szerokość [µs]",
+        "register": 33,
+        "type": "uint16",
+        "min": 0,
+        "max": 65535,
+        "default": 0,
+        "save_cmd": "0x1111",
+        "save_delay": 1.0
+      },
+      {
+        "key": "meas_cycles",
+        "name": "Ilość cykli pomiarowych w okresie (min. 2)",
+        "register": 381,
+        "type": "uint16",
+        "bit_shift": 0,
+        "bit_mask": "0x00FF",
+        "readonly": true
+      }
+    ]
+  }
+]

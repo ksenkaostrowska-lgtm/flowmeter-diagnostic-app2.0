@@ -148,6 +148,7 @@ def restore_initial_params(ctx, settings, inputs):
                 f"za sukces - sprawdź odczytane parametry.\nSuma kontrolna: {checksum}")
     raise OperationError(f"Przetwornik zwrócił nieoczekiwany status 0x{status:04X}")
 
+
 @operation("instant_volume")
 def instant_volume(ctx, settings, inputs):
     """CommandButton3/4/14 (arkusz U): licznik objętości chwilowej - start, podgląd, stop.

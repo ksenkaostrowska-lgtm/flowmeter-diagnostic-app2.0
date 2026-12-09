@@ -1,7 +1,7 @@
 [
   {
     "group_id": "u_range",
-    "group_name": "1. Zakres i progi (Rej. 90..93, 108/109)",
+    "group_name": "1. Zakres i progi",
     "params": [
       {
         "key": "q_range",
@@ -43,11 +43,11 @@
   },
   {
     "group_id": "u_display",
-    "group_name": "2. Wyświetlacz (Rej. 86, 18 bit 6)",
+    "group_name": "2. Wyświetlacz",
     "params": [
       {
         "key": "prec_flow",
-        "name": "Precyzja wyświetlania – przepływ (0..3)",
+        "name": "Precyzja wyświetlania - przepływ (0..3)",
         "register": 86,
         "type": "uint16",
         "bit_shift": 0,
@@ -60,7 +60,7 @@
       },
       {
         "key": "prec_volume",
-        "name": "Precyzja wyświetlania – objętość (0..3)",
+        "name": "Precyzja wyświetlania - objętość (0..3)",
         "register": 86,
         "type": "uint16",
         "bit_shift": 4,
@@ -109,7 +109,7 @@
   },
   {
     "group_id": "u_current",
-    "group_name": "3. Wyjście prądowe (Rej. 18, bity 1..3)",
+    "group_name": "3. Wyjście prądowe",
     "params": [
       {
         "key": "cur_range",
@@ -163,7 +163,7 @@
   },
   {
     "group_id": "u_oc",
-    "group_name": "4. Wyjście OC (Rej. 26, bity 0..3)",
+    "group_name": "4. Wyjście OC",
     "params": [
       {
         "key": "oc_output",
@@ -189,7 +189,7 @@
   },
   {
     "group_id": "u_totalizer",
-    "group_name": "5. Sumator i stała czasu (Rej. 18 bit 7, 89 bity 4..7)",
+    "group_name": "5. Sumator i stała czasu",
     "params": [
       {
         "key": "totalizer_mode",
@@ -224,34 +224,8 @@
   },
   {
     "group_id": "u_rs485",
-    "group_name": "6. Wyjście RS485 (Rej. 89, 26 bity 8..11) – zmiana może zerwać połączenie",
+    "group_name": "6. Wyjście RS485 - zmiana może zerwać połączenie",
     "params": [
-      {
-        "key": "rs_baud",
-        "name": "Baud rate",
-        "register": 89,
-        "type": "uint16",
-        "bit_shift": 0,
-        "bit_mask": "0x000F",
-        "choices": [
-          "inny (0)",
-          "1200",
-          "2400",
-          "4800",
-          "9600"
-        ],
-        "min": 0,
-        "max": 4,
-        "default": 0,
-        "save_cmd": "0x111D",
-        "save_delay": 2.0,
-        "confirm": "Zmiana parametrów RS485 może zerwać połączenie z aplikacją. Kontynuować?",
-        "exclude_from_all": true,
-        "forbidden": [
-          0
-        ],
-        "forbidden_reason": "Baud rate musi być jedną z wartości 1200, 2400, 4800, 9600."
-      },
       {
         "key": "rs_address",
         "name": "Adres",
@@ -291,7 +265,7 @@
   },
   {
     "group_id": "u_info",
-    "group_name": "7. Informacje (tylko odczyt; wersje: rej. 18 bez odblokowania)",
+    "group_name": "7. Informacje (tylko odczyt)",
     "params": [
       {
         "key": "user_password",
@@ -369,7 +343,7 @@
   },
   {
     "group_id": "u_instant",
-    "group_name": "9. Licznik objętości chwilowej (reji 14, 16, 30)",
+    "group_name": "9. Licznik objętości chwilowej",
     "params": [
       {
         "key": "inst_volume",

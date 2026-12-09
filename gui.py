@@ -6,7 +6,6 @@ oraz montażem zakładek z wstrzykiwaniem uchwytów komunikacyjnych.
 
 import sys
 import json
-import struct
 import serial.tools.list_ports
 from pymodbus.client import ModbusSerialClient
 
@@ -20,89 +19,17 @@ from PySide6.QtWidgets import (
 from tabs.service_tab import ServiceTab
 from tabs.user_tab import UserTab
 from tabs.viscosity_tab import ViscosityTab
+from tabs.pipe_tab import PipeTab
 
-# Zakładki parametrów w kolejności wyświetlania. Nowa zakładka = nowa klasa + wpis tutaj.
-TAB_CLASSES = [ServiceTab, UserTab, ViscosityTab]
+TAB_CLASSES = [ServiceTab, UserTab, ViscosityTab, PipeTab]  # Kolejność zakładek w GUI
 from communication.ModbusWorker import ModbusWorker
 from communication.DeviceHandle import DeviceHandle
-
-
-class DummyModbusClient:
-    """Emuluje pamięć rejestrów Modbus, gdy brak fizycznego konwertera RS-485."""
-    def __init__(self):
-        self.registers = {
-            104: 1301,    # 01.2026 (dziesiętnie: (rok-2013)*100 + miesiąc)
-            105: 9410,    # nr 94, HW 10
-            26:  0x2015,  # uśrednianie 2 (12..15), stała czasu 1 (4..7), wyjście OC 5 (0..3)
-            18:  0x0063,  # auto_gain (0), 4/20 mA (1), Pt1000 (5), podświetlenie LCD (6)
-            19:  0x0000,
-            118: 20, 198: 20, 278: 20,          # regulacje ręczne (młodszy bajt)
-            376: 0x4012, 377: 0x2600,           # regulacje automatyczne
-            21:  0x5555, 23: 0, 24: 0, 25: 0,
-            58:  0,       # czas BD
-            86:  0x0031,  # precyzja: przepływ 1, objętość 3, język 0
-            89:  0x0154,  # RS485: 9600, stała czasu 5, adres 1
-            96:  0x1111,  # hasło użytkownika (BCD)
-            374: 0x1311,  # wersje programu D3=19, D4=17
-            97:  1112,    # hasło serwisowe
-        }
-        # Widok "zablokowany" (bez 0xABCD w rej. 24): wartości bieżące, np. temperatury
-        self.locked = {0: 0, 1: 0}
-
-        def put(bank, reg, val):
-            hi, lo = struct.unpack(">HH", struct.pack(">f", val))
-            bank[reg], bank[reg + 1] = lo, hi
-
-        for reg, val in ((74, 1.0), (106, 0.0002), (60, 10.2), (36, 0.0), (108, 5000.0), (90, 4000.0), (92, 10.0),
-                         (66, 0.0038), (68, -0.0252), (70, 0.0055), (76, -4.763), (78, 25.0)):
-            put(self.registers, reg, val)
-        for reg, val in ((57, 21.98), (59, 22.0), (61, 21.98)):
-            put(self.locked, reg, val)
-
-    def _bank(self, address):
-        unlocked = self.registers.get(24) == 0xABCD
-        return self.locked if (not unlocked and address in self.locked) else self.registers
-
-    def connect(self):
-        return True
-
-    def close(self):
-        pass
-
-    def read_holding_registers(self, address: int, count: int, device_id: int = 1):
-        class Result:
-            def __init__(self, regs):
-                self.registers = regs
-            def isError(self):
-                return False
-
-        regs = [self._bank(address + i).get(address + i, 0) for i in range(count)]
-        return Result(regs)
-
-    def write_register(self, address: int, value: int, device_id: int = 1):
-        class Result:
-            def isError(self):
-                return False
-
-        self._bank(address)[address] = value & 0xFFFF
-        if address == 25 and value == 0xEF12:
-            self.registers[21] = 0x5555  # Potwierdzenie zapisu EEPROM
-        return Result()
-
-    def write_registers(self, address: int, values: list, device_id: int = 1):
-        class Result:
-            def isError(self):
-                return False
-
-        for i, val in enumerate(values):
-            self._bank(address + i)[address + i] = val & 0xFFFF
-        return Result()
 
 
 class MainWindow(QMainWindow):
     def __init__(self):
         super().__init__()
-        self.setWindowTitle("SCADA Flow Meter Configurator")
+        self.setWindowTitle("Flow Meter Configurator")
         self.resize(1050, 750)
 
         self.client = None
@@ -135,6 +62,7 @@ class MainWindow(QMainWindow):
         conn_layout.addWidget(self.combo_baud)
 
         self.btn_refresh_ports = QPushButton("Odśwież")
+        self.btn_refresh_ports.setStyleSheet("background-color: #0284c7; color: white; font-weight: bold;")
         conn_layout.addWidget(self.btn_refresh_ports)
 
         self.btn_connect = QPushButton("Połącz")
@@ -142,6 +70,7 @@ class MainWindow(QMainWindow):
         conn_layout.addWidget(self.btn_connect)
 
         self.btn_disconnect = QPushButton("Rozłącz")
+        self.btn_disconnect.setStyleSheet("background-color: #0284c7; color: white; font-weight: bold;")
         self.btn_disconnect.setEnabled(False)
         conn_layout.addWidget(self.btn_disconnect)
 
@@ -165,7 +94,6 @@ class MainWindow(QMainWindow):
 
     def _refresh_com_ports(self):
         self.combo_ports.clear()
-        self.combo_ports.addItem("SYMULATOR (Brak kabla)", "DUMMY")
         ports = serial.tools.list_ports.comports()
         for p in ports:
             self.combo_ports.addItem(f"{p.device} ({p.description})", p.device)
@@ -175,27 +103,22 @@ class MainWindow(QMainWindow):
     def _connect_device(self):
         selected_port = self.combo_ports.currentData()
 
-        # 1. Rozróżnienie: Symulator vs Fizyczny Modbus RTU
-        if selected_port == "DUMMY":
-            self.client = DummyModbusClient()
-            self.client.connect()
-            self.lbl_status.setText("<span style='color: #38bdf8;'>Status: Połączono (SYMULATOR)</span>")
-        else:
-            self.client = ModbusSerialClient(
-                port=selected_port,
-                baudrate=self.combo_baud.currentData(),
-                bytesize=8,
-                parity="N",
-                stopbits=1,
-                timeout=1.0,
-                retries=1
-            )
-            if not self.client.connect():
-                QMessageBox.critical(self, "Błąd", f"Nie można otworzyć portu {selected_port}!")
-                self.client = None
-                return
-            self.lbl_status.setText(f"<span style='color: #4ade80;'>Status: Połączono "
-                                    f"({selected_port}, {self.combo_baud.currentData()} bd)</span>")
+
+        self.client = ModbusSerialClient(
+            port=selected_port,
+            baudrate=self.combo_baud.currentData(),
+            bytesize=8,
+            parity="N",
+            stopbits=1,
+            timeout=1.0,
+            retries=1
+        )
+        if not self.client.connect():
+            QMessageBox.critical(self, "Błąd", f"Nie można otworzyć portu {selected_port}!")
+            self.client = None
+            return
+        self.lbl_status.setText(f"<span style='color: #4ade80;'>Status: Połączono "
+                                f"({selected_port}, {self.combo_baud.currentData()} bd)</span>")
 
         # 2. Inicjalizacja uchwytu sprzętowego
         self.device_handle = DeviceHandle(get_client_fn=lambda: self.client)

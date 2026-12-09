@@ -28,7 +28,7 @@ class OperationContext:
         self._cancel = cancel_event
         self.values = {}  # odczytane parametry -> GUI zaktualizuje tabelę
 
-    # ---------------- postęp i przerwanie ----------------
+    # postęp i przerwanie
     def progress(self, pct: float, text: str):
         self._progress(max(0, min(100, pct)), text)
 
@@ -49,7 +49,7 @@ class OperationContext:
                 self.progress(pct_from + (pct_to - pct_from) * done, f"{text} (zostało {int(left) + 1} s)")
             time.sleep(min(0.2, left))
 
-    # ---------------- przekazanie do DeviceHandle ----------------
+    # przekazanie do DeviceHandle
     def unlock(self, reg23: int = None):
         self.device.unlock_eeprom(self.slave_id, reg23)
 
@@ -68,7 +68,7 @@ class OperationContext:
     def write_float(self, address: int, value: float):
         self.device.write_float(address, value, self.slave_id)
 
-    # ---------------- skróty ----------------
+    # skroty
     def set_bits(self, address: int, mask: int) -> int:
         """Ustawia bity (read-modify-write). Zwraca poprzednią wartość rejestru."""
         old = self.read_reg(address)
@@ -87,7 +87,7 @@ class OperationContext:
             what = "błąd (0x2222)" if status == STATUS_ERROR else f"status 0x{status:04X}"
             raise OperationError(f"Przetwornik odrzucił komendę 0x{code:04X} {name}: {what}")
 
-    # ---------------- parametry z JSON ----------------
+    # parametry z json
     def read_param(self, key: str):
         """Odczyt parametru wg opisu z JSON (dekodowanie, skala). Wynik trafia do GUI."""
         meta = self.params_map[key]
